@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon'
 import { Book, BookMetadata, ReadingStatus } from './book/book'
 import { Note } from './note/note'
 import { ReadingJourney } from './reading-journey/reading-journey'
@@ -128,7 +129,15 @@ export class BookshelfImpl implements Bookshelf {
 
     public async addToReadingJourney(items: Array<ReadingJourneyMatch>): Promise<void> {
         for (const item of items) {
-            await this.process(await this.readingJourneyWriter.add(item))
+            const source = await this.readingJourneyWriter.add(item)
+            if (item.action === 'finished') {
+                await item.bookNote.metadata.set('status', '[[прочитано]]')
+                await item.bookNote.metadata.set('last', DateTime.fromJSDate(item.date).toFormat('yyyy-MM-dd'))
+            }
+            await this.process(source)
+            if (item.action === 'finished' && source !== item.bookNote) {
+                await this.process(item.bookNote)
+            }
         }
     }
 

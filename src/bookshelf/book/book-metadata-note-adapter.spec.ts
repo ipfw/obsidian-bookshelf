@@ -61,6 +61,28 @@ describe('Title', () => {
     })
 })
 
+describe('Vault status', () => {
+    test('reads a wiki link stored as text', () => {
+        const note = new FakeNote('book-note.md', new StaticMetadata({ status: '[[прочитано]]' }))
+        expect(bookMetadata(note).vaultStatus).toBe('прочитано')
+    })
+
+    test('reads a cached frontmatter link', () => {
+        const note = new FakeNote(
+            'book-note.md',
+            new StaticMetadata({
+                status: { key: 'status', link: 'отложено', original: '[[отложено]]' },
+            }),
+        )
+        expect(bookMetadata(note).vaultStatus).toBe('отложено')
+    })
+
+    test('returns undefined when status is empty', () => {
+        const note = new FakeNote('book-note.md', new StaticMetadata({ status: '' }))
+        expect(bookMetadata(note).vaultStatus).toBeUndefined()
+    })
+})
+
 describe('Cover', () => {
     it('should be undefined if property is not set', () => {
         const result = bookMetadata(new FakeNote('Title', new StaticMetadata({})))

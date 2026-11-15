@@ -55,6 +55,30 @@ describe('Library', () => {
     })
 })
 
+describe('Vault status filter', () => {
+    const books = new Books([
+        new BookBuilder().with('title', 'Finished book').with('vaultStatus', 'прочитано').build(),
+        new BookBuilder().with('title', 'Postponed book').with('vaultStatus', 'отложено').build(),
+        new BookBuilder().with('title', 'Unmarked book').build(),
+    ])
+
+    test('shows only books with the selected YAML status', () => {
+        renderLibrary({ settings: { ...initialSettings, vaultStatus: 'отложено' }, books })
+        expect(cardTitles()).toEqual(['Postponed book'])
+    })
+
+    test('offers the statuses found in notes and an option for books without status', () => {
+        renderLibrary({ books })
+        const select = screen.getByLabelText('Статус карточки') as HTMLSelectElement
+        expect(Array.from(select.options).map((option) => option.label)).toEqual([
+            'Все статусы',
+            'отложено',
+            'прочитано',
+            'Без статуса',
+        ])
+    })
+})
+
 describe('Search', () => {
     test.each([
         ['web', ['Web Components in Action', 'Web Accessibility Cookbook']],

@@ -40,6 +40,26 @@ export class BookMetadataNoteAdapter implements BookMetadata {
         return this.note.heading?.trim() || this.note.basename
     }
 
+    get vaultStatus(): string | undefined {
+        const value = this.firstValue('status')
+        if (typeof value === 'string') {
+            const status = value
+                .trim()
+                .replace(/^\[\[([^\]]+)\]\]$/, '$1')
+                .split('|')[0]
+                .split('/')
+                .pop()
+                ?.trim()
+            return status || undefined
+        }
+
+        if (this.isReference(value)) {
+            return (value.displayText || value.link).split('/').pop()?.trim() || undefined
+        }
+
+        return undefined
+    }
+
     get cover(): string | undefined {
         const cover = this.firstValue(this.propertyNames.cover)
 

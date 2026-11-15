@@ -13,6 +13,7 @@ export interface SeriesInfo {
 
 export interface BookMetadata {
     readonly title: string
+    readonly vaultStatus?: string
     readonly cover?: string
     readonly authors: Array<string | Link>
     readonly published?: Date

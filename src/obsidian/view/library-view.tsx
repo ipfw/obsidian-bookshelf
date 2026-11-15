@@ -42,6 +42,7 @@ export class LibraryView extends ItemView {
             search: state.search || initialSettings.search,
             list: state.list || initialSettings.list,
             status: state.status || initialSettings.status,
+            vaultStatus: typeof state.vaultStatus === 'string' ? state.vaultStatus : initialSettings.vaultStatus,
             grouping: state.grouping || initialSettings.grouping,
             sort: state.sort || initialSettings.sort,
             view: state.view || initialSettings.view,

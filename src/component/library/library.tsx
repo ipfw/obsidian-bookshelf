@@ -35,6 +35,7 @@ export interface Settings {
     search: string
     list: string | null
     status: ReadingStatus | null
+    vaultStatus: string | null
     grouping: string | null
     sort: string | null
     view: ViewType
@@ -44,6 +45,7 @@ export const initialSettings: Settings = {
     search: '',
     list: null,
     status: null,
+    vaultStatus: null,
     grouping: null,
     sort: null,
     view: 'gallery',
@@ -127,6 +129,25 @@ function listOptions(books: Books): Array<DropdownOption<string | null>> {
     return [{ value: null, label: 'All lists' }, ...lists.map((l) => ({ value: l, label: l }))]
 }
 
+function vaultStatusOptions(books: Books): Array<DropdownOption<string | null>> {
+    const statuses = Array.from(new Set(books.map((b) => b.metadata.vaultStatus).filter((s): s is string => !!s))).sort(
+        (a, b) => a.localeCompare(b, 'ru'),
+    )
+
+    if (statuses.length === 0) {
+        return []
+    }
+
+    const options: Array<DropdownOption<string | null>> = [
+        { value: null, label: 'Все статусы' },
+        ...statuses.map((s) => ({ value: s, label: s })),
+    ]
+    if (books.map((b) => b.metadata.vaultStatus).some((s) => !s)) {
+        options.push({ value: '', label: 'Без статуса' })
+    }
+    return options
+}
+
 function bookViewItem(viewType: ViewType, book: Book): BookViewItem {
     return { book, fields: bookViewItemFields[viewType] }
 }
@@ -135,13 +156,19 @@ export function Library({ settings, settingsChanged, books, sortOptions, onBookC
     const groupingOption = bookGroupingOptions.find((v) => v.value === settings.grouping) || bookGroupingOptions[0]
     const sortOption = sortOptions.find((o) => o.value === settings.sort) || sortOptions[0]
     const lists = listOptions(books)
+    const vaultStatuses = vaultStatusOptions(books)
     const ViewComponent = settings.view === 'gallery' ? Gallery : BookTable
     const NavigationComponent = window.innerWidth < 640 ? MobileNavigation : DesktopNavigation
     const reset = () => settingsChanged(initialSettings)
 
     let filteredBooks = new Books([])
     try {
-        filteredBooks = books.matching(expressionFactory.fromQuery(settings)).sort(sortOption?.compareFn)
+        filteredBooks = books
+            .matching(expressionFactory.fromQuery(settings))
+            .filter(
+                (book) => settings.vaultStatus === null || (book.metadata.vaultStatus || '') === settings.vaultStatus,
+            )
+            .sort(sortOption?.compareFn)
     } catch (e) {
         console.error(`Error filtering books`, e)
     }
@@ -200,6 +227,7 @@ export function Library({ settings, settingsChanged, books, sortOptions, onBookC
                     settingsChanged={settingsChanged}
                     sortOptions={sortOptions}
                     lists={lists}
+                    vaultStatuses={vaultStatuses}
                     reset={reset}
                 />
             </div>
@@ -215,10 +243,11 @@ interface NavigationProps {
     settingsChanged: (newSettings: Settings) => void
     sortOptions: Array<SortDropdownOption>
     lists: Array<DropdownOption<string | null>>
+    vaultStatuses: Array<DropdownOption<string | null>>
     reset: () => void
 }
 
-function DesktopNavigation({ settings, settingsChanged, lists, sortOptions, reset }: NavigationProps) {
+function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, sortOptions, reset }: NavigationProps) {
     const settingsModified = JSON.stringify(settings) !== JSON.stringify(initialSettings)
 
     return (
@@ -241,11 +270,19 @@ function DesktopNavigation({ settings, settingsChanged, lists, sortOptions, rese
                     />
                 )}
                 <Dropdown
-                    label="Status"
+                    label="Reading status"
                     value={settings.status}
                     options={statusFilterOptions}
                     onChange={(o) => settingsChanged({ ...settings, status: o.value })}
                 />
+                {vaultStatuses.length > 0 && (
+                    <Dropdown
+                        label="Статус карточки"
+                        value={settings.vaultStatus}
+                        options={vaultStatuses}
+                        onChange={(o) => settingsChanged({ ...settings, vaultStatus: o.value })}
+                    />
+                )}
                 <Dropdown
                     label="Grouping"
                     value={settings.grouping}
@@ -272,7 +309,7 @@ function DesktopNavigation({ settings, settingsChanged, lists, sortOptions, rese
     )
 }
 
-function MobileNavigation({ settings, settingsChanged, lists, sortOptions, reset }: NavigationProps) {
+function MobileNavigation({ settings, settingsChanged, lists, vaultStatuses, sortOptions, reset }: NavigationProps) {
     const [filtersVisible, setFiltersVisible] = useState(false)
     const settingsModified = JSON.stringify(settings) !== JSON.stringify(initialSettings)
 
@@ -307,11 +344,19 @@ function MobileNavigation({ settings, settingsChanged, lists, sortOptions, reset
                         />
                     )}
                     <Dropdown
-                        label="Status"
+                        label="Reading status"
                         value={settings.status}
                         options={statusFilterOptions}
                         onChange={(o) => settingsChanged({ ...settings, status: o.value })}
                     />
+                    {vaultStatuses.length > 0 && (
+                        <Dropdown
+                            label="Статус карточки"
+                            value={settings.vaultStatus}
+                            options={vaultStatuses}
+                            onChange={(o) => settingsChanged({ ...settings, vaultStatus: o.value })}
+                        />
+                    )}
                     <Dropdown
                         label="Grouping"
                         value={settings.grouping}

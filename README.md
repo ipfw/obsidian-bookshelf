@@ -34,3 +34,21 @@ If Bookshelf has been helpful to you, consider supporting its development.
 
 [![GitHub Sponsors](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/weph)
 <a href="https://www.buymeacoffee.com/weph" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 20px !important;" ></a>
+
+## Доработки для kepano
+
+В этой версии добавлены фильтр **Статус карточки** по YAML `status` и синхронизация отметки **Finish**: в карточке устанавливаются `status: "[[прочитано]]"` и `last` с выбранной датой окончания. Запись работает и при сохранении истории в ежедневную заметку.
+
+### Установка и обновление
+
+Нужны Node.js 22 и npm. После получения этого репозитория выполните:
+
+```bash
+npm ci
+npm test
+npm run build
+```
+
+Закройте Obsidian, сохраните копии `main.js`, `manifest.json`, `styles.css` из `.obsidian/plugins/bookshelf/` и скопируйте собранные файлы из `dist/` в эту папку. `data.json` содержит ваши настройки — сохраняйте его. Откройте Obsidian и проверьте фильтр и отметку Finish на тестовой карточке с выбранной датой. Для отката закройте Obsidian и верните сохранённые файлы.
+
+Изменения основаны на upstream `0.21.3`. При обновлении объедините нужную версию upstream с этой веткой, разрешите конфликты, выполните тесты и сборку. Обновление через каталог Obsidian может перезаписать доработки.
