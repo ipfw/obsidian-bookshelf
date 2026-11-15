@@ -44,6 +44,8 @@ If Bookshelf has been helpful to you, consider supporting its development.
 Нужны Node.js 22 и npm. После получения этого репозитория выполните:
 
 ```bash
+git clone --branch kepano-customizations https://github.com/ipfw/obsidian-bookshelf.git
+cd obsidian-bookshelf
 npm ci
 npm test
 npm run build
