@@ -1001,6 +1001,24 @@ describe('Last position', () => {
 })
 
 describe('Adding items to reading journey', () => {
+    test.each(['bookNote', 'dailyNote'] as const)('syncs start and finish dates in %s mode', async (location) => {
+        bookshelf = BookshelfFactory.fromConfiguration({
+            ...defaultConfiguration,
+            settings: { ...defaultConfiguration.settings, readingProgress: { newEntryLocation: location } },
+        })
+        const metadata = new StaticMetadata({ status: '[[отложено]]', last: '2020-01-01', rating: 4 })
+        const note = new FakeNote('Books/Example.md', metadata, [])
+        notes.add(note)
+        await bookshelf.process(note)
+        await bookshelf.addToReadingJourney([{ action: 'started', bookNote: note, date: new Date(2025, 2, 4) }])
+        expect(metadata.value('status')).toBe('[[читаю]]')
+        expect(metadata.value('last')).toBe('2025-03-04')
+        await bookshelf.addToReadingJourney([{ action: 'finished', bookNote: note, date: new Date(2025, 2, 8) }])
+        expect(metadata.value('status')).toBe('[[прочитано]]')
+        expect(metadata.value('last')).toBe('2025-03-08')
+        expect(metadata.value('rating')).toBe(4)
+    })
+
     test('Items should show up in book note and reading journey', async () => {
         const dracula = new FakeNote('Books/Dracula.md', new StaticMetadata({}), ['2025-01-02: Started reading'])
         notes.add(dracula)

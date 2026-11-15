@@ -130,12 +130,12 @@ export class BookshelfImpl implements Bookshelf {
     public async addToReadingJourney(items: Array<ReadingJourneyMatch>): Promise<void> {
         for (const item of items) {
             const source = await this.readingJourneyWriter.add(item)
-            if (item.action === 'finished') {
-                await item.bookNote.metadata.set('status', '[[прочитано]]')
+            if (item.action === 'finished' || item.action === 'started') {
+                await item.bookNote.metadata.set('status', item.action === 'finished' ? '[[прочитано]]' : '[[читаю]]')
                 await item.bookNote.metadata.set('last', DateTime.fromJSDate(item.date).toFormat('yyyy-MM-dd'))
             }
             await this.process(source)
-            if (item.action === 'finished' && source !== item.bookNote) {
+            if ((item.action === 'finished' || item.action === 'started') && source !== item.bookNote) {
                 await this.process(item.bookNote)
             }
         }
