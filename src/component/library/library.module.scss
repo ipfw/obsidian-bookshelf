@@ -19,6 +19,17 @@ body {
         gap: var(--size-4-3);
         padding: var(--bookshelf--library--header--padding);
 
+        // Covers the padding of the scroll container, books would be visible above the header otherwise
+        &::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            background-color: inherit;
+        }
+
         .left {
             display: flex;
             flex-direction: row;
