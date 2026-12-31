@@ -9,6 +9,7 @@ import { SortDropdownOption } from './book-sort-options'
 import { Books } from '../../bookshelf/book/books'
 import { ExpressionFactory } from '../../bookshelf/book/search/expression-factory'
 import { parser } from '../../bookshelf/book/search/parser'
+import { position } from '../../bookshelf/reading-journey/position/position'
 
 const onBookClick = vi.fn()
 let user: UserEvent
@@ -55,12 +56,42 @@ describe('Library', () => {
     })
 })
 
+describe('Progress bar', () => {
+    const reading = new BookBuilder().withStatus('reading')
+
+    test('is shown if progress was tracked', () => {
+        const book = reading.with('pages', 200).withLastPosition(position(50)).build()
+        renderLibrary({ books: new Books([book]) })
+
+        expect(mainContent()).toHaveTextContent('25%')
+    })
+
+    test('is hidden if no progress was tracked', () => {
+        renderLibrary({ books: new Books([reading.build()]) })
+
+        expect(mainContent()).not.toHaveTextContent('%')
+    })
+})
+
 describe('Vault status filter', () => {
     const books = new Books([
         new BookBuilder().with('title', 'Finished book').with('vaultStatus', 'прочитано').build(),
         new BookBuilder().with('title', 'Postponed book').with('vaultStatus', 'отложено').build(),
         new BookBuilder().with('title', 'Unmarked book').build(),
     ])
+
+    test.each([1024, 400])('is the only status filter at window width %d', async (width) => {
+        vi.stubGlobal('innerWidth', width)
+        renderLibrary({ books })
+        const filterIcon = document.querySelector('.lucide-sliders-horizontal')
+        if (filterIcon) {
+            await user.click(filterIcon)
+        }
+
+        expect(screen.getByLabelText('Статус карточки')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Reading status')).toBeNull()
+        vi.unstubAllGlobals()
+    })
 
     test('shows only books with the selected YAML status', () => {
         renderLibrary({ settings: { ...initialSettings, vaultStatus: 'отложено' }, books })

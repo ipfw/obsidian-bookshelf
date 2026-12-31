@@ -20,14 +20,8 @@ At the top of the library view are several controls:
 
 - **Search field** to search for books using a text query
 - **List** to filter books by list (only visible if you're using lists)
-- **Reading state filter** (Learn more about reading state on
-  the [Reading Progress page](reading-progress.md#reading-state))
-    - All books
-    - Unread
-    - Reading
-    - Paused
-    - Abandoned
-    - Finished
+- **Статус карточки** to filter books by the `status` property of their notes (only visible if at least one book has a
+  status). To filter by [reading state](reading-progress.md#reading-state), use the search field, e.g. `status:=reading`
 - **Grouping** to group books by:
     - Alphabetically (starting letter)
     - List

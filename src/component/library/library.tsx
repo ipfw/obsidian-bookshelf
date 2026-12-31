@@ -1,6 +1,6 @@
 import { Input } from '../input/input'
 import { useState } from 'react'
-import { Book, ReadingStatus } from '../../bookshelf/book/book'
+import { Book } from '../../bookshelf/book/book'
 import { Gallery } from './view/gallery/gallery'
 import { Dropdown, DropdownOption } from '../dropdown/dropdown'
 import { BookTable } from './view/table/table'
@@ -34,7 +34,6 @@ type ViewType = 'gallery' | 'table'
 export interface Settings {
     search: string
     list: string | null
-    status: ReadingStatus | null
     vaultStatus: string | null
     grouping: string | null
     sort: string | null
@@ -44,7 +43,6 @@ export interface Settings {
 export const initialSettings: Settings = {
     search: '',
     list: null,
-    status: null,
     vaultStatus: null,
     grouping: null,
     sort: null,
@@ -59,15 +57,6 @@ export interface Props {
     onBookClick: BookClickCallback
     expressionFactory: ExpressionFactory
 }
-
-const statusFilterOptions: Array<DropdownOption<ReadingStatus | null>> = [
-    { value: null, label: 'All books' },
-    { value: 'unread', label: 'Unread' },
-    { value: 'reading', label: 'Reading' },
-    { value: 'paused', label: 'Paused' },
-    { value: 'abandoned', label: 'Abandoned' },
-    { value: 'finished', label: 'Finished' },
-]
 
 const viewOptions: Array<DropdownOption<ViewType>> = [
     { value: 'gallery', label: 'Gallery' },
@@ -165,7 +154,7 @@ export function Library({ settings, settingsChanged, books, sortOptions, onBookC
     let filteredBooks = new Books([])
     try {
         filteredBooks = books
-            .matching(expressionFactory.fromQuery(settings))
+            .matching(expressionFactory.fromQuery({ ...settings, status: null }))
             .filter(
                 (book) => settings.vaultStatus === null || (book.metadata.vaultStatus || '') === settings.vaultStatus,
             )
@@ -255,6 +244,7 @@ function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, so
         <>
             <div className={styles.left}>
                 <Input
+                    className={styles.search}
                     type="text"
                     placeholder="Search..."
                     value={settings.search}
@@ -270,12 +260,6 @@ function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, so
                         onChange={(o) => settingsChanged({ ...settings, list: o.value })}
                     />
                 )}
-                <Dropdown
-                    label="Reading status"
-                    value={settings.status}
-                    options={statusFilterOptions}
-                    onChange={(o) => settingsChanged({ ...settings, status: o.value })}
-                />
                 {vaultStatuses.length > 0 && (
                     <Dropdown
                         label="Статус карточки"
@@ -344,12 +328,6 @@ function MobileNavigation({ settings, settingsChanged, lists, vaultStatuses, sor
                             onChange={(o) => settingsChanged({ ...settings, list: o.value })}
                         />
                     )}
-                    <Dropdown
-                        label="Reading status"
-                        value={settings.status}
-                        options={statusFilterOptions}
-                        onChange={(o) => settingsChanged({ ...settings, status: o.value })}
-                    />
                     {vaultStatuses.length > 0 && (
                         <Dropdown
                             label="Статус карточки"

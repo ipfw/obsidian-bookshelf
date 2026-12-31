@@ -31,6 +31,7 @@ export function GalleryCard({ item, onClick, progressBar }: Props) {
     const cover = item.book.metadata.cover
     const title = item.book.metadata.title
     const icon = ribbonIcon[item.book.status]
+    const readingInProgress = item.book.status === 'reading' && item.book.lastPosition !== null
 
     return (
         <div
@@ -51,7 +52,7 @@ export function GalleryCard({ item, onClick, progressBar }: Props) {
                     {title}
                 </span>
             </div>
-            {(progressBar === 'always' || (progressBar === 'only-reading' && item.book.status === 'reading')) && (
+            {(progressBar === 'always' || (progressBar === 'only-reading' && readingInProgress)) && (
                 <BookProgressBar book={item.book} />
             )}
             {item.fields.map((field, index) => (

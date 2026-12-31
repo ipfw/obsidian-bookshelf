@@ -22,7 +22,12 @@ body {
         .left {
             display: flex;
             flex-direction: row;
+            flex-wrap: wrap;
             gap: var(--size-4-3);
+
+            .search {
+                flex: 0 0 12rem;
+            }
         }
     }
 
