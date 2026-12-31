@@ -1,4 +1,4 @@
-import { ItemView, ViewStateResult, WorkspaceLeaf } from 'obsidian'
+import { ItemView, Platform, ViewStateResult, WorkspaceLeaf } from 'obsidian'
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot, Root } from 'react-dom/client'
 import { Bookshelf } from '../../bookshelf/bookshelf'
@@ -9,6 +9,7 @@ import { useSyncedData } from '../../component/hooks/use-synced-data'
 import { ExpressionFactory } from '../../bookshelf/book/search/expression-factory'
 import { parser } from '../../bookshelf/book/search/parser'
 import { BookClickCallback } from '../../component/types'
+import { LibraryLayout } from '../../component/library/library-layout'
 
 export const VIEW_TYPE_LIBRARY = 'library'
 
@@ -27,6 +28,19 @@ export class LibraryView extends ItemView {
         super(leaf)
 
         this.root = createRoot(this.contentEl)
+        this.settings = { ...initialSettings, view: this.defaultView() }
+    }
+
+    public refresh(): void {
+        this.render()
+    }
+
+    private layout(): LibraryLayout | undefined {
+        return Platform.isTablet ? { ...this.bookshelfPlugin.settings.tablet } : undefined
+    }
+
+    private defaultView(): Settings['view'] {
+        return this.layout()?.view || initialSettings.view
     }
 
     public getViewType(): string {
@@ -44,7 +58,7 @@ export class LibraryView extends ItemView {
             vaultStatus: typeof state.vaultStatus === 'string' ? state.vaultStatus : initialSettings.vaultStatus,
             grouping: state.grouping || initialSettings.grouping,
             sort: state.sort || initialSettings.sort,
-            view: state.view || initialSettings.view,
+            view: state.view || this.defaultView(),
         }
 
         this.render()
@@ -70,6 +84,7 @@ export class LibraryView extends ItemView {
                         this.app.workspace.requestSaveLayout()
                     }}
                     bookshelf={this.bookshelf}
+                    layout={this.layout()}
                     onBookClick={this.bookshelfPlugin.handleBookClick.bind(this.bookshelfPlugin)}
                 />
             </StrictMode>,
@@ -81,11 +96,13 @@ function SyncedLibrary({
     initialSettings,
     settingsChanged,
     bookshelf,
+    layout,
     onBookClick,
 }: {
     initialSettings: Settings
     settingsChanged: (settings: Settings) => void
     bookshelf: Bookshelf
+    layout?: LibraryLayout
     onBookClick: BookClickCallback
 }) {
     const [settings, setSettings] = useState<Settings>(initialSettings)
@@ -101,6 +118,7 @@ function SyncedLibrary({
                 settingsChanged(settings)
             }}
             books={books}
+            layout={layout}
             sortOptions={bookSortOptions}
             onBookClick={onBookClick}
             expressionFactory={new ExpressionFactory(parser())}

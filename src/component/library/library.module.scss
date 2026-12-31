@@ -65,6 +65,13 @@ body {
         gap: 0.5rem;
         margin-top: 0.5rem;
     }
+
+    .tabletNavigationFilters {
+        display: flex;
+        flex-flow: row wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
 }
 
 .messageContainer {

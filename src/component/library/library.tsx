@@ -1,5 +1,5 @@
 import { Input } from '../input/input'
-import { useState } from 'react'
+import { CSSProperties, useState } from 'react'
 import { Book } from '../../bookshelf/book/book'
 import { Gallery } from './view/gallery/gallery'
 import { Dropdown, DropdownOption } from '../dropdown/dropdown'
@@ -28,8 +28,7 @@ import {
     title,
 } from './view/render-functions'
 import { BookClickCallback } from '../types'
-
-type ViewType = 'gallery' | 'table'
+import { coverWidths, LibraryLayout, ViewType } from './library-layout'
 
 export interface Settings {
     search: string
@@ -56,6 +55,7 @@ export interface Props {
     sortOptions: Array<SortDropdownOption>
     onBookClick: BookClickCallback
     expressionFactory: ExpressionFactory
+    layout?: LibraryLayout
 }
 
 const viewOptions: Array<DropdownOption<ViewType>> = [
@@ -142,14 +142,25 @@ function bookViewItem(viewType: ViewType, book: Book): BookViewItem {
     return { book, fields: bookViewItemFields[viewType] }
 }
 
-export function Library({ settings, settingsChanged, books, sortOptions, onBookClick, expressionFactory }: Props) {
+export function Library({
+    settings,
+    settingsChanged,
+    books,
+    sortOptions,
+    onBookClick,
+    expressionFactory,
+    layout,
+}: Props) {
+    const defaultSettings = layout ? { ...initialSettings, view: layout.view } : initialSettings
     const groupingOption = bookGroupingOptions.find((v) => v.value === settings.grouping) || bookGroupingOptions[0]
     const sortOption = sortOptions.find((o) => o.value === settings.sort) || sortOptions[0]
     const lists = listOptions(books)
     const vaultStatuses = vaultStatusOptions(books)
     const ViewComponent = settings.view === 'gallery' ? Gallery : BookTable
-    const NavigationComponent = window.innerWidth < 640 ? MobileNavigation : DesktopNavigation
-    const reset = () => settingsChanged(initialSettings)
+    const collapsed = window.innerWidth < 640 || layout?.filters === 'collapsed'
+    const NavigationComponent = collapsed ? MobileNavigation : DesktopNavigation
+    const reset = () => settingsChanged(defaultSettings)
+    const style = (layout ? { '--bookshelf--gallery--column': coverWidths[layout.coverSize] } : {}) as CSSProperties
 
     let filteredBooks = new Books([])
     try {
@@ -210,7 +221,7 @@ export function Library({ settings, settingsChanged, books, sortOptions, onBookC
     }
 
     return (
-        <div className={styles.library}>
+        <div className={styles.library} style={style}>
             <div className={styles.header}>
                 <NavigationComponent
                     settings={settings}
@@ -219,6 +230,8 @@ export function Library({ settings, settingsChanged, books, sortOptions, onBookC
                     lists={lists}
                     vaultStatuses={vaultStatuses}
                     reset={reset}
+                    modified={JSON.stringify(settings) !== JSON.stringify(defaultSettings)}
+                    layout={layout}
                 />
             </div>
             <div className={styles.content} role="main">
@@ -235,11 +248,20 @@ interface NavigationProps {
     lists: Array<DropdownOption<string | null>>
     vaultStatuses: Array<DropdownOption<string | null>>
     reset: () => void
+    modified: boolean
+    layout?: LibraryLayout
 }
 
-function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, sortOptions, reset }: NavigationProps) {
-    const settingsModified = JSON.stringify(settings) !== JSON.stringify(initialSettings)
-
+function DesktopNavigation({
+    settings,
+    settingsChanged,
+    lists,
+    vaultStatuses,
+    sortOptions,
+    reset,
+    modified,
+    layout,
+}: NavigationProps) {
     return (
         <>
             <div className={styles.left}>
@@ -249,7 +271,7 @@ function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, so
                     placeholder="Search..."
                     value={settings.search}
                     onUpdate={(search) => settingsChanged({ ...settings, search })}
-                    autoFocus={true}
+                    autoFocus={layout?.searchAutoFocus ?? true}
                     clearable={true}
                 />
                 {lists.length > 0 && (
@@ -280,7 +302,7 @@ function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, so
                     options={sortOptions}
                     onChange={(o) => settingsChanged({ ...settings, sort: o.value })}
                 />
-                {settingsModified && <Button text="Reset" onClick={() => reset()} accent={true} />}
+                {modified && <Button text="Reset" onClick={() => reset()} accent={true} />}
             </div>
             <div>
                 <Dropdown
@@ -294,9 +316,17 @@ function DesktopNavigation({ settings, settingsChanged, lists, vaultStatuses, so
     )
 }
 
-function MobileNavigation({ settings, settingsChanged, lists, vaultStatuses, sortOptions, reset }: NavigationProps) {
+function MobileNavigation({
+    settings,
+    settingsChanged,
+    lists,
+    vaultStatuses,
+    sortOptions,
+    reset,
+    modified,
+    layout,
+}: NavigationProps) {
     const [filtersVisible, setFiltersVisible] = useState(false)
-    const settingsModified = JSON.stringify(settings) !== JSON.stringify(initialSettings)
 
     return (
         <div className={styles.mobileNavigation}>
@@ -307,13 +337,18 @@ function MobileNavigation({ settings, settingsChanged, lists, vaultStatuses, sor
                     placeholder="Search..."
                     value={settings.search}
                     onUpdate={(search) => settingsChanged({ ...settings, search })}
-                    autoFocus={true}
+                    autoFocus={layout?.searchAutoFocus ?? true}
                     clearable={true}
                 />
-                <Icon icon={SlidersHorizontal} onClick={() => setFiltersVisible(!filtersVisible)} />
+                <Icon
+                    icon={SlidersHorizontal}
+                    size={layout ? 'xl' : 'm'}
+                    ariaLabel="Filters"
+                    onClick={() => setFiltersVisible(!filtersVisible)}
+                />
             </div>
             {filtersVisible && (
-                <div className={styles.mobileNavigationFilters}>
+                <div className={layout ? styles.tabletNavigationFilters : styles.mobileNavigationFilters}>
                     <Dropdown
                         label="View"
                         value={settings.view}
@@ -348,7 +383,7 @@ function MobileNavigation({ settings, settingsChanged, lists, vaultStatuses, sor
                         options={sortOptions}
                         onChange={(o) => settingsChanged({ ...settings, sort: o.value })}
                     />
-                    {settingsModified && <Button text="Reset" onClick={() => reset()} accent={true} />}
+                    {modified && <Button text="Reset" onClick={() => reset()} accent={true} />}
                 </div>
             )}
         </div>

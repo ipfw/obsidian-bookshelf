@@ -10,6 +10,7 @@ import { Book } from '../bookshelf/book/book'
 import { BookModal } from './modal/book-modal'
 import { ObsidianNotes } from './obsidian-notes'
 import { migratedSettings } from './settings/versions/migrated-settings'
+import { withPersonalDefaults } from './settings/personal-defaults'
 import { BookshelfReference } from '../bookshelf/bookshelf-reference'
 import { Subscribers } from '../bookshelf/subscriber/subscribers'
 import { MouseEvent } from 'react'
@@ -239,13 +240,25 @@ export default class BookshelfPlugin extends Plugin {
     }
 
     async loadSettings() {
-        this.settings = assign(DEFAULT_SETTINGS, migratedSettings(await this.loadData()) as BookshelfPluginSettings)
+        const settings = withPersonalDefaults(migratedSettings((await this.loadData()) || {}))
+
+        this.settings = assign(DEFAULT_SETTINGS, settings as BookshelfPluginSettings)
     }
 
     async saveSettings() {
         await this.saveData(this.settings)
 
         this.recreateBookshelf()
+    }
+
+    async saveTabletSettings() {
+        await this.saveData(this.settings)
+
+        for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE_LIBRARY)) {
+            if (leaf.view instanceof LibraryView) {
+                leaf.view.refresh()
+            }
+        }
     }
 
     private recreateBookshelf = debounce({ delay: 500 }, async () => {

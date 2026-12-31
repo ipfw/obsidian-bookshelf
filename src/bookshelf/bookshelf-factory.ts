@@ -16,7 +16,7 @@ import { BookshelfImpl } from './bookshelf-impl'
 import { Subscribers } from './subscriber/subscribers'
 
 export interface Configuration {
-    settings: BookshelfPluginSettings
+    settings: Omit<BookshelfPluginSettings, 'tablet'>
     dailyNotesSettings: DailyNotesSettings
     notes: Notes
     subscribers?: Subscribers

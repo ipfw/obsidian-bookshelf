@@ -4,6 +4,7 @@ import { createRoot, Root } from 'react-dom/client'
 import { StrictMode } from 'react'
 import { DateFormatDescription } from '../../component/date-format-description/date-format-description'
 import { flushSync } from 'react-dom'
+import { CoverSize, FilterDisplay, ViewType } from '../../component/library/library-layout'
 import { BOOK_NOTE, BookshelfPluginSettings, DAILY_NOTE, NoteType } from './bookshelf-plugin-settings'
 
 export class BookshelfSettingsTab extends PluginSettingTab {
@@ -19,8 +20,10 @@ export class BookshelfSettingsTab extends PluginSettingTab {
         this.containerEl.empty()
 
         this.addGeneralSettings()
-
         this.addBooksSettings()
+
+        this.addTabletSettings()
+
         this.addBookProperties()
 
         this.addReadingProgressSection()
@@ -39,6 +42,60 @@ export class BookshelfSettingsTab extends PluginSettingTab {
                     this.plugin.settings.showReleaseNotes = value
 
                     await this.plugin.saveSettings()
+                }),
+            )
+    }
+
+    private addTabletSettings(): void {
+        const { containerEl } = this
+        const settings = this.plugin.settings.tablet
+        const save = () => this.plugin.saveTabletSettings()
+
+        new Setting(containerEl)
+            .setName('Планшет')
+            .setDesc('Вид библиотеки на планшете. На компьютере и телефоне не действует.')
+            .setHeading()
+
+        new Setting(containerEl).setName('Размер обложек').addDropdown((dropdown) =>
+            dropdown
+                .addOptions({ small: 'Мелкие', medium: 'Средние', large: 'Крупные' })
+                .setValue(settings.coverSize)
+                .onChange(async (value) => {
+                    settings.coverSize = value as CoverSize
+                    await save()
+                }),
+        )
+
+        new Setting(containerEl).setName('Фильтры').addDropdown((dropdown) =>
+            dropdown
+                .addOptions({ collapsed: 'Под кнопкой', expanded: 'Развёрнуты' })
+                .setValue(settings.filters)
+                .onChange(async (value) => {
+                    settings.filters = value as FilterDisplay
+                    await save()
+                }),
+        )
+
+        new Setting(containerEl)
+            .setName('Вид при открытии')
+            .setDesc('Для новой вкладки библиотеки и после сброса фильтров')
+            .addDropdown((dropdown) =>
+                dropdown
+                    .addOptions({ gallery: 'Галерея', table: 'Таблица' })
+                    .setValue(settings.view)
+                    .onChange(async (value) => {
+                        settings.view = value as ViewType
+                        await save()
+                    }),
+            )
+
+        new Setting(containerEl)
+            .setName('Автофокус в поиске')
+            .setDesc('Сразу ставить курсор в поиск. Может открывать экранную клавиатуру.')
+            .addToggle((toggle) =>
+                toggle.setValue(settings.searchAutoFocus).onChange(async (value) => {
+                    settings.searchAutoFocus = value
+                    await save()
                 }),
             )
     }

@@ -1,4 +1,5 @@
 import { VersionedSettings } from './versions/migrated-settings'
+import { LibraryLayout } from '../../component/library/library-layout'
 
 export const BOOK_NOTE = 'bookNote'
 export const DAILY_NOTE = 'dailyNote'
@@ -7,7 +8,7 @@ export const ALL_NOTES = [BOOK_NOTE, DAILY_NOTE] as const
 
 export type NoteType = (typeof ALL_NOTES)[number]
 
-export const VERSION = 20250408
+export const VERSION = 20261231
 
 export interface BookshelfPluginSettings extends VersionedSettings {
     booksFolder: string
@@ -55,13 +56,14 @@ export interface BookshelfPluginSettings extends VersionedSettings {
     readingProgress: {
         newEntryLocation: NoteType
     }
+    tablet: LibraryLayout
     previousVersion: string
     showReleaseNotes: boolean
 }
 
 export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
     settingsVersion: VERSION,
-    booksFolder: 'Books',
+    booksFolder: 'References/Books/',
     bookProperties: {
         title: 'title',
         cover: 'cover',
@@ -72,20 +74,20 @@ export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
         rating: 'rating',
         lists: 'lists',
         comment: 'comment',
-        links: 'links',
+        links: 'source',
         series: 'series',
-        positionInSeries: 'position-in-series',
+        positionInSeries: 'series_number',
         duration: 'duration',
         genre: 'genre',
     },
     bookNote: {
         enabled: true,
-        heading: 'Reading Journey',
+        heading: 'Чтение',
         dateFormat: 'yyyy-MM-dd',
         patterns: {
-            started: '{date}: Started',
-            finished: '{date}: Finished',
-            abandoned: '{date}: Abandoned',
+            started: '{date}: Начал',
+            finished: '{date}: Прочитал',
+            abandoned: '{date}: Бросил',
             paused: '{date}: Отложил',
             absoluteProgress: '{date}: {start}-{end}',
             relativeProgress: '{date}: {end}',
@@ -93,11 +95,11 @@ export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
     },
     dailyNote: {
         enabled: true,
-        heading: 'Reading',
+        heading: 'Чтение',
         patterns: {
-            started: 'Started {book}',
-            finished: 'Finished {book}',
-            abandoned: 'Abandoned {book}',
+            started: 'Начал {book}',
+            finished: 'Прочитал {book}',
+            abandoned: 'Бросил {book}',
             paused: 'Отложил {book}',
             absoluteProgress: 'Read {book}: {start}-{end}',
             relativeProgress: 'Read {book}: {end}',
@@ -105,6 +107,12 @@ export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
     },
     readingProgress: {
         newEntryLocation: 'bookNote',
+    },
+    tablet: {
+        coverSize: 'large',
+        filters: 'collapsed',
+        view: 'gallery',
+        searchAutoFocus: false,
     },
     previousVersion: '0.0.0',
     showReleaseNotes: true,

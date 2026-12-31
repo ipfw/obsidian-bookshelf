@@ -45,6 +45,12 @@ the [Workspaces plugin documentation](https://help.obsidian.md/plugins/workspace
 Clicking on a book opens the [Book Details Modal](views.md#book-details-modal). To open the book's note directly
 instead, hold a modifier key while clicking (CMD on macOS, CTRL on Windows and Linux).
 
+### Tablet settings
+
+On tablets, the library uses the options from the **Планшет** section of the plugin settings: cover size, whether the
+filters are hidden behind a button, the view of a new library tab, and whether the search field is focused right away.
+Computers and phones aren't affected.
+
 ### Advanced Search
 
 Each word you enter in the search field is matched independently. To search for an exact phrase, enclose it in quotes,

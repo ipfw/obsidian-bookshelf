@@ -4,7 +4,8 @@ import { waitFor } from '@testing-library/dom'
 import { Book } from '../../bookshelf/book/book'
 import { BookBuilder } from '../../support/book-builder'
 import { initialSettings, Library, Props } from './library'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
+import { LibraryLayout } from './library-layout'
 import { SortDropdownOption } from './book-sort-options'
 import { Books } from '../../bookshelf/book/books'
 import { ExpressionFactory } from '../../bookshelf/book/search/expression-factory'
@@ -18,11 +19,12 @@ function renderLibrary(props: Partial<Props>): void {
     render(
         <Library
             settings={props.settings || initialSettings}
-            settingsChanged={vi.fn()}
+            settingsChanged={props.settingsChanged || vi.fn()}
             books={props.books || new Books([])}
             sortOptions={props.sortOptions || [{ value: '', label: '', compareFn: () => 0 }]}
             onBookClick={props.onBookClick || onBookClick}
             expressionFactory={new ExpressionFactory(parser())}
+            layout={props.layout}
         />,
     )
 }
@@ -70,6 +72,65 @@ describe('Progress bar', () => {
         renderLibrary({ books: new Books([reading.build()]) })
 
         expect(mainContent()).not.toHaveTextContent('%')
+    })
+})
+
+describe('Tablet layout', () => {
+    const books = new Books([book('Algorithms')])
+    const layout: LibraryLayout = { coverSize: 'large', filters: 'collapsed', view: 'gallery', searchAutoFocus: false }
+
+    test('hides filters behind a button', async () => {
+        renderLibrary({ books, layout })
+        expect(screen.queryByLabelText('Sort')).toBeNull()
+
+        await user.click(screen.getByLabelText('Filters'))
+
+        expect(screen.getByLabelText('Sort')).toBeInTheDocument()
+    })
+
+    test('can show all filters', () => {
+        renderLibrary({ books, layout: { ...layout, filters: 'expanded' } })
+
+        expect(screen.getByLabelText('Sort')).toBeInTheDocument()
+        expect(screen.queryByLabelText('Filters')).toBeNull()
+    })
+
+    test.each(['expanded', 'collapsed'] as const)('controls search focus with %s filters', (filters) => {
+        renderLibrary({ books, layout: { ...layout, filters } })
+        expect(screen.getByPlaceholderText('Search...')).not.toHaveFocus()
+
+        cleanup()
+
+        renderLibrary({ books, layout: { ...layout, filters, searchAutoFocus: true } })
+        expect(screen.getByPlaceholderText('Search...')).toHaveFocus()
+    })
+
+    test.each([
+        ['small', '120px'],
+        ['medium', '150px'],
+        ['large', '200px'],
+    ] as const)('uses %s covers', (coverSize, width) => {
+        renderLibrary({ books, layout: { ...layout, coverSize } })
+
+        expect(mainContent().parentElement?.style.getPropertyValue('--bookshelf--gallery--column')).toBe(width)
+    })
+
+    test('resets to the view chosen for tablets', async () => {
+        const settingsChanged = vi.fn()
+        const tableLayout: LibraryLayout = { ...layout, filters: 'expanded', view: 'table' }
+        renderLibrary({ books, layout: tableLayout, settingsChanged, settings: { ...initialSettings, search: 'a' } })
+
+        await user.click(screen.getByText('Reset'))
+
+        expect(settingsChanged).toHaveBeenCalledWith({ ...initialSettings, view: 'table' })
+    })
+
+    test('does not affect other devices', () => {
+        renderLibrary({ books })
+
+        expect(screen.getByLabelText('Sort')).toBeInTheDocument()
+        expect(screen.getByPlaceholderText('Search...')).toHaveFocus()
+        expect(mainContent().parentElement?.style.getPropertyValue('--bookshelf--gallery--column')).toBe('')
     })
 })
 
