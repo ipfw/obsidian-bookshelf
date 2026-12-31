@@ -4,14 +4,20 @@ import { Note } from '../../note/note'
 import { emptyResult, NoteData, NoteProcessor } from '../note-processor'
 
 export class BookNoteProcessor implements NoteProcessor {
+    private readonly pathPrefix: string
+
     constructor(
-        private readonly booksFolder: string,
+        booksFolder: string,
         private readonly heading: string,
         private readonly patterns: PatternCollection<BookNoteMatch> | null,
-    ) {}
+    ) {
+        const folder = booksFolder.replace(/^\/+|\/+$/g, '')
+
+        this.pathPrefix = folder === '' ? '' : `${folder}/`
+    }
 
     async data(note: Note): Promise<NoteData> {
-        if (!note.path.startsWith(this.booksFolder)) {
+        if (!note.path.startsWith(this.pathPrefix)) {
             return emptyResult()
         }
 
