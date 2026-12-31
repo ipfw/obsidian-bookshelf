@@ -43,6 +43,7 @@ const defaultConfiguration: Configuration = {
             patterns: {
                 started: '{date}: Started reading',
                 abandoned: '{date}: Abandoned book',
+                paused: '{date}: Paused book',
                 finished: '{date}: Finished reading',
                 absoluteProgress: '{date}: {start}-{end}',
                 relativeProgress: '{date}: {end}',
@@ -54,6 +55,7 @@ const defaultConfiguration: Configuration = {
             patterns: {
                 started: 'Started reading {book}',
                 abandoned: 'Abandoned {book}',
+                paused: 'Paused {book}',
                 finished: 'Finished reading {book}',
                 absoluteProgress: 'Read {book}: {start}-{end}',
                 relativeProgress: 'Read {book}: {end}',
@@ -623,6 +625,7 @@ describe('Statistics', () => {
                     '2024-12-31: Finished reading',
                     '2025-01-04: Started reading',
                     '2025-01-05: Abandoned book',
+                    '2025-01-06: Paused book',
                 ]),
             )
             await bookshelf.process(
@@ -957,6 +960,36 @@ describe('Reading status', () => {
         expect(book.status).toBe('abandoned')
     })
 
+    test('book should have status "paused" if action is "pause"', async () => {
+        const dracula = new FakeNote('Books/Dracula.md', new StaticMetadata({}), ['2025-01-02: Paused book'])
+        await bookshelf.process(dracula)
+
+        expect(bookshelf.book(dracula).status).toBe('paused')
+    })
+
+    test.each([
+        ['[[читаю]]', 'reading'],
+        ['[[в процессе]]', 'reading'],
+        ['[[прочитано]]', 'finished'],
+        ['[[брошено]]', 'abandoned'],
+        ['[[отложено]]', 'paused'],
+        ['Отложено', 'paused'],
+    ])('status property "%s" takes precedence over reading journey', async (status, expected) => {
+        const journey = expected === 'reading' ? ['2025-01-02: Finished reading'] : ['2025-01-02: Started reading']
+        const dracula = new FakeNote('Books/Dracula.md', new StaticMetadata({ status }), journey)
+        await bookshelf.process(dracula)
+
+        expect(bookshelf.book(dracula).status).toBe(expected)
+    })
+
+    test('unknown status property falls back to reading journey', async () => {
+        const metadata = new StaticMetadata({ status: '[[куплено]]' })
+        const dracula = new FakeNote('Books/Dracula.md', metadata, ['2025-01-02: Finished reading'])
+        await bookshelf.process(dracula)
+
+        expect(bookshelf.book(dracula).status).toBe('finished')
+    })
+
     test('last action counts', async () => {
         const dracula = new FakeNote('Books/Dracula.md', new StaticMetadata({}), [
             '2025-01-02: Started reading',
@@ -1017,6 +1050,89 @@ describe('Adding items to reading journey', () => {
         expect(metadata.value('status')).toBe('[[прочитано]]')
         expect(metadata.value('last')).toBe('2025-03-08')
         expect(metadata.value('rating')).toBe(4)
+    })
+
+    describe.each(['bookNote', 'dailyNote'] as const)('Status property in %s mode', (location) => {
+        const setup = async (status: string | null, list: Array<string> = []) => {
+            bookshelf = BookshelfFactory.fromConfiguration({
+                ...defaultConfiguration,
+                settings: { ...defaultConfiguration.settings, readingProgress: { newEntryLocation: location } },
+            })
+            const metadata = new StaticMetadata({ status, last: '2020-01-01' })
+            const note = new FakeNote('Books/Status.md', metadata, list)
+            notes.add(note)
+            await bookshelf.process(note)
+
+            return { note, metadata }
+        }
+
+        const progress = (note: FakeNote, date: Date) => ({
+            action: 'progress' as const,
+            bookNote: note,
+            date,
+            start: null,
+            end: position(50),
+        })
+
+        test.each([
+            ['abandoned', '[[брошено]]'],
+            ['paused', '[[отложено]]'],
+        ] as const)('%s sets status and date', async (action, expected) => {
+            const { note, metadata } = await setup('[[читаю]]')
+
+            await bookshelf.addToReadingJourney([{ action, bookNote: note, date: new Date(2025, 2, 4) }])
+
+            expect(metadata.value('status')).toBe(expected)
+            expect(metadata.value('last')).toBe('2025-03-04')
+            expect(bookshelf.book(note).status).toBe(action)
+            expect(bookshelf.book(note).readingJourney.lastItem()?.action).toBe(action)
+        })
+
+        test.each(['[[отложено]]', '[[брошено]]'])('progress resumes a book with status %s', async (status) => {
+            const { note, metadata } = await setup(status, ['2025-01-02: Started reading'])
+
+            await bookshelf.addToReadingJourney([progress(note, new Date(2025, 0, 2))])
+
+            expect(metadata.value('status')).toBe('[[читаю]]')
+            expect(metadata.value('last')).toBe('2020-01-01')
+        })
+
+        test('progress resumes a paused book without reading journey', async () => {
+            const { note, metadata } = await setup('[[отложено]]')
+
+            await bookshelf.addToReadingJourney([progress(note, new Date(2025, 0, 2))])
+
+            expect(metadata.value('status')).toBe('[[читаю]]')
+        })
+
+        test('progress older than the last entry does not resume a book', async () => {
+            const { note, metadata } = await setup('[[отложено]]', ['2025-01-05: Paused book'])
+
+            await bookshelf.addToReadingJourney([progress(note, new Date(2025, 0, 2))])
+
+            expect(metadata.value('status')).toBe('[[отложено]]')
+        })
+
+        test.each(['[[прочитано]]', '[[в процессе]]', null])('progress keeps status %s', async (status) => {
+            const { note, metadata } = await setup(status)
+
+            await bookshelf.addToReadingJourney([progress(note, new Date(2025, 0, 2))])
+
+            expect(metadata.value('status')).toBe(status)
+        })
+
+        test('progress followed by finish writes only the final status', async () => {
+            const { note, metadata } = await setup('[[отложено]]')
+            const set = vi.spyOn(metadata, 'set')
+            const date = new Date(2025, 0, 2)
+
+            await bookshelf.addToReadingJourney([progress(note, date), { action: 'finished', bookNote: note, date }])
+
+            expect(set.mock.calls).toEqual([
+                ['status', '[[прочитано]]'],
+                ['last', '2025-01-02'],
+            ])
+        })
     })
 
     test('Items should show up in book note and reading journey', async () => {

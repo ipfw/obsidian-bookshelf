@@ -64,6 +64,7 @@ const statusFilterOptions: Array<DropdownOption<ReadingStatus | null>> = [
     { value: null, label: 'All books' },
     { value: 'unread', label: 'Unread' },
     { value: 'reading', label: 'Reading' },
+    { value: 'paused', label: 'Paused' },
     { value: 'abandoned', label: 'Abandoned' },
     { value: 'finished', label: 'Finished' },
 ]

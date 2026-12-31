@@ -1,0 +1,36 @@
+.seriesBooks {
+    position: relative;
+    max-height: 10rem;
+    overflow-y: auto;
+    margin: 1rem 0;
+    padding: 0.25rem 0.5rem;
+    list-style: none;
+    font-size: var(--font-ui-small);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--radius-s);
+
+    li {
+        display: flex;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+
+        &[aria-current] {
+            font-weight: var(--font-bold);
+        }
+    }
+
+    .position {
+        flex: 0 0 2rem;
+        text-align: end;
+        color: var(--text-muted);
+    }
+
+    .title {
+        flex-grow: 1;
+    }
+
+    .status {
+        color: var(--text-muted);
+        font-weight: var(--font-normal);
+    }
+}

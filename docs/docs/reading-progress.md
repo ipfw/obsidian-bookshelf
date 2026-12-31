@@ -23,9 +23,10 @@ Bookshelf keeps track of the following reading states:
 - unread
 - reading
 - finished
+- paused
 - abandoned
 
-You can transition between these states by making **started**, **finished**, and **abandoned** entries.
+You can transition between these states by making **started**, **finished**, **paused**, and **abandoned** entries.
 The latest state will be used to determine the current reading state of a book.
 If a book has no entries, it is considered unread.
 

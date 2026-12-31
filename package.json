@@ -1,6 +1,6 @@
 {
     "name": "obsidian-bookshelf",
-    "version": "0.21.4",
+    "version": "0.22.0",
     "description": "Manage your books and reading progress in Obsidian",
     "main": "dist/main.js",
     "scripts": {

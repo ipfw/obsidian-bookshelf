@@ -10,15 +10,19 @@ import { ExternalLink } from 'lucide-react'
 import { TagList } from '../tag-list/tag-list'
 import { Icon } from '../icon/icon'
 import { Link } from '../../bookshelf/book/link'
+import { SeriesBooks } from './series-books'
 import { TextLink } from '../text-link/text-link'
 
 interface Props {
     book: Book
     openLink: (book: Book | Link) => void
     addProgress: (items: Array<ReadingJourneyMatch>) => void
+    dateFormat: string
+    seriesBooks: Array<Book>
+    openBook: (book: Book) => void
 }
 
-export function BookDetails({ book, openLink, addProgress }: Props) {
+export function BookDetails({ book, openLink, addProgress, dateFormat, seriesBooks, openBook }: Props) {
     const { cover, title, authors, published, pages, rating, tags, comment, links, duration } = book.metadata
 
     const journeyItemText = (item: ReadingJourneyItem) => {
@@ -26,6 +30,7 @@ export function BookDetails({ book, openLink, addProgress }: Props) {
             case 'started':
             case 'finished':
             case 'abandoned':
+            case 'paused':
                 return item.action
             case 'progress': {
                 const start = item.start?.toString() || ''
@@ -77,11 +82,12 @@ export function BookDetails({ book, openLink, addProgress }: Props) {
                     {comment && <q className={styles.comment}>{comment}</q>}
                 </div>
             </div>
+            {seriesBooks.length > 1 && <SeriesBooks current={book} books={seriesBooks} openBook={openBook} />}
             <div>
                 <ul className={styles.readingJourney}>
                     {book.readingJourney.map((item, i) => (
                         <li key={i}>
-                            {DateTime.fromJSDate(item.date).toLocaleString()}: {journeyItemText(item)}
+                            {DateTime.fromJSDate(item.date).toFormat(dateFormat)}: {journeyItemText(item)}
                         </li>
                     ))}
                     <li>

@@ -8,7 +8,7 @@ export class ReadingAction implements ReadingJourneyItemAction {
         public readonly date: Date,
         public readonly book: Book,
         public readonly source: Note,
-        public readonly action: 'started' | 'finished' | 'abandoned',
+        public readonly action: 'started' | 'finished' | 'abandoned' | 'paused',
     ) {}
 
     public toString(): string {

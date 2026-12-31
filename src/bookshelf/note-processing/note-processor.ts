@@ -3,7 +3,7 @@ import { Note } from '../note/note'
 import { Position } from '../reading-journey/position/position'
 
 interface ActionMatch {
-    action: 'started' | 'finished' | 'abandoned'
+    action: 'started' | 'finished' | 'abandoned' | 'paused'
     bookNote: Note
     date: Date
 }

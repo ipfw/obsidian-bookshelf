@@ -10,6 +10,7 @@ const statusClass: Record<ReadingStatus, string> = {
     reading: styles.active,
     finished: styles.active,
     abandoned: styles.inactive,
+    paused: styles.inactive,
 }
 
 export function BookProgressBar({ book }: Props) {

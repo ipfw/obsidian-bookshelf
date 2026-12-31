@@ -25,6 +25,7 @@ At the top of the library view are several controls:
     - All books
     - Unread
     - Reading
+    - Paused
     - Abandoned
     - Finished
 - **Grouping** to group books by:

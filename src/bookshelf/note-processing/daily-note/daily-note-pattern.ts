@@ -3,7 +3,7 @@ import { patternMatcher, transformer } from '../pattern/pattern'
 import { position, Position } from '../../reading-journey/position/position'
 
 interface ActionMatch {
-    action: 'started' | 'finished' | 'abandoned'
+    action: 'started' | 'finished' | 'abandoned' | 'paused'
     book: string
 }
 
@@ -22,6 +22,7 @@ interface Patterns {
     started: string
     finished: string
     abandoned: string
+    paused: string
 }
 
 interface Result {
@@ -108,6 +109,12 @@ export function dailyNotePatterns(patterns: Patterns): Result {
 
     try {
         result.push(actionMatcher(patterns.abandoned, 'abandoned'))
+    } catch {
+        hasErrors = true
+    }
+
+    try {
+        result.push(actionMatcher(patterns.paused, 'paused'))
     } catch {
         hasErrors = true
     }

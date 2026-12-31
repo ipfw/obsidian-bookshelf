@@ -7,6 +7,7 @@ import { Percentage } from '../../reading-journey/position/percentage'
 const validPatterns = {
     started: '{book}: Started',
     abandoned: '{book}: Abandoned',
+    paused: '{book}: Paused',
     finished: '{book}: Finished',
     absoluteProgress: '{book}: {start}-{end}',
     relativeProgress: '{book}: {end}',
@@ -17,6 +18,7 @@ test.each([
     ['[[Dracula]]: Invalid Action', null],
     ['[[Dracula]]: Started', { action: 'started', book: '[[Dracula]]' }],
     ['[[Dracula]]: Abandoned', { action: 'abandoned', book: '[[Dracula]]' }],
+    ['[[Dracula]]: Paused', { action: 'paused', book: '[[Dracula]]' }],
     ['[[Dracula]]: Finished', { action: 'finished', book: '[[Dracula]]' }],
     ['[[Dracula]]: 5-25', { action: 'progress', book: '[[Dracula]]', start: new Page(5), end: new Page(25) }],
     ['[[Dracula]]: 50', { action: 'progress', book: '[[Dracula]]', start: null, end: new Page(50) }],
@@ -35,6 +37,7 @@ test.each([
     [validPatterns, false],
     [{ ...validPatterns, started: 'Invalid' }, true],
     [{ ...validPatterns, abandoned: 'Invalid' }, true],
+    [{ ...validPatterns, paused: 'Invalid' }, true],
     [{ ...validPatterns, finished: 'Invalid' }, true],
     [{ ...validPatterns, absoluteProgress: 'Invalid' }, true],
     [{ ...validPatterns, relativeProgress: 'Invalid' }, true],

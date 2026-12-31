@@ -15,7 +15,14 @@ type Story = StoryObj<typeof BookDetails>
 function renderFunction(book: Book) {
     return () => (
         <div style={{ maxWidth: '550px' }}>
-            <BookDetails book={book} openLink={fn()} addProgress={() => {}} />
+            <BookDetails
+                book={book}
+                openLink={fn()}
+                addProgress={() => {}}
+                dateFormat="yyyy-MM-dd"
+                seriesBooks={[]}
+                openBook={fn()}
+            />
         </div>
     )
 }

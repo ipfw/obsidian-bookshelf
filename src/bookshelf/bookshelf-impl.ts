@@ -13,6 +13,23 @@ import { Books } from './book/books'
 import { DateRange } from './shared/date-range'
 import { Position } from './reading-journey/position/position'
 
+type SyncedAction = Exclude<ReadingJourneyMatch['action'], 'progress'>
+
+const vaultStatusByAction: Record<SyncedAction, string> = {
+    started: '[[читаю]]',
+    finished: '[[прочитано]]',
+    abandoned: '[[брошено]]',
+    paused: '[[отложено]]',
+}
+
+const readingStatusByVaultStatus = new Map<string, ReadingStatus>([
+    ['читаю', 'reading'],
+    ['в процессе', 'reading'],
+    ['прочитано', 'finished'],
+    ['брошено', 'abandoned'],
+    ['отложено', 'paused'],
+])
+
 class BookshelfBook implements Book {
     constructor(
         public readonly note: Note,
@@ -32,6 +49,12 @@ class BookshelfBook implements Book {
     }
 
     get status(): ReadingStatus {
+        const vaultStatus = this.metadata.vaultStatus?.toLowerCase()
+
+        return readingStatusByVaultStatus.get(vaultStatus || '') || this.readingJourneyStatus()
+    }
+
+    private readingJourneyStatus(): ReadingStatus {
         switch (this.readingJourney.lastItem()?.action) {
             case 'started':
                 return 'reading'
@@ -39,6 +62,8 @@ class BookshelfBook implements Book {
                 return 'finished'
             case 'abandoned':
                 return 'abandoned'
+            case 'paused':
+                return 'paused'
             case 'progress':
                 return 'reading'
             default:
@@ -128,17 +153,41 @@ export class BookshelfImpl implements Bookshelf {
     }
 
     public async addToReadingJourney(items: Array<ReadingJourneyMatch>): Promise<void> {
-        for (const item of items) {
+        for (const [index, item] of items.entries()) {
+            const resumed = index === items.length - 1 && this.resumesReading(item)
             const source = await this.readingJourneyWriter.add(item)
-            if (item.action === 'finished' || item.action === 'started') {
-                await item.bookNote.metadata.set('status', item.action === 'finished' ? '[[прочитано]]' : '[[читаю]]')
+
+            if (item.action !== 'progress') {
+                await item.bookNote.metadata.set('status', vaultStatusByAction[item.action])
                 await item.bookNote.metadata.set('last', DateTime.fromJSDate(item.date).toFormat('yyyy-MM-dd'))
+            } else if (resumed) {
+                await item.bookNote.metadata.set('status', vaultStatusByAction.started)
             }
+
             await this.process(source)
-            if ((item.action === 'finished' || item.action === 'started') && source !== item.bookNote) {
+            if (source !== item.bookNote && (item.action !== 'progress' || resumed)) {
                 await this.process(item.bookNote)
             }
         }
+    }
+
+    /**
+     * Without this, a paused or abandoned book would keep its status although reading continued, because the status
+     * property takes precedence over the reading journey.
+     */
+    private resumesReading(item: ReadingJourneyMatch): boolean {
+        if (item.action !== 'progress' || !this.has(item.bookNote)) {
+            return false
+        }
+
+        const book = this.book(item.bookNote)
+        if (book.metadata.vaultStatus === undefined || !['paused', 'abandoned'].includes(book.status)) {
+            return false
+        }
+
+        const lastItem = book.readingJourney.lastItem()
+
+        return lastItem === null || lastItem.date.getTime() <= item.date.getTime()
     }
 
     public subscribe(subscriber: () => void): () => void {

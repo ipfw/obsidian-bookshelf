@@ -7,6 +7,7 @@ import { Percentage } from '../../reading-journey/position/percentage'
 const validPatterns = {
     started: '{date}: Started',
     abandoned: '{date}: Abandoned',
+    paused: '{date}: Paused',
     finished: '{date}: Finished',
     absoluteProgress: '{date}: {start}-{end}',
     relativeProgress: '{date}: {end}',
@@ -25,6 +26,7 @@ test.each([
     // valid
     ['2025-02-20: Started', { action: 'started', date: new Date(2025, 1, 20) }],
     ['2025-02-20: Abandoned', { action: 'abandoned', date: new Date(2025, 1, 20) }],
+    ['2025-02-20: Paused', { action: 'paused', date: new Date(2025, 1, 20) }],
     ['2025-02-20: Finished', { action: 'finished', date: new Date(2025, 1, 20) }],
     ['2025-02-20: 5-25', { action: 'progress', date: new Date(2025, 1, 20), start: new Page(5), end: new Page(25) }],
     ['2025-02-20: 50', { action: 'progress', date: new Date(2025, 1, 20), start: null, end: new Page(50) }],
@@ -43,6 +45,7 @@ test.each([
     [validPatterns, false],
     [{ ...validPatterns, started: 'Invalid' }, true],
     [{ ...validPatterns, abandoned: 'Invalid' }, true],
+    [{ ...validPatterns, paused: 'Invalid' }, true],
     [{ ...validPatterns, finished: 'Invalid' }, true],
     [{ ...validPatterns, absoluteProgress: 'Invalid' }, true],
     [{ ...validPatterns, relativeProgress: 'Invalid' }, true],

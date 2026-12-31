@@ -39,6 +39,7 @@ const bookshelf = BookshelfFactory.fromConfiguration({
             patterns: {
                 started: '{date}: Started reading',
                 abandoned: '{date}: Abandoned book',
+                paused: '{date}: Paused book',
                 finished: '{date}: Finished reading',
                 absoluteProgress: '{date}: {start}-{end}',
                 relativeProgress: '{date}: {end}',
@@ -50,6 +51,7 @@ const bookshelf = BookshelfFactory.fromConfiguration({
             patterns: {
                 started: 'Started reading {book}',
                 abandoned: 'Abandoned {book}',
+                paused: 'Paused {book}',
                 finished: 'Finished reading {book}',
                 absoluteProgress: 'Read {book}: {start}-{end}',
                 relativeProgress: 'Read {book}: {end}',

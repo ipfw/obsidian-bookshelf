@@ -3,7 +3,7 @@ import { CoverPlaceholder } from '../../../cover-placeholder/cover-placeholder'
 import * as react from 'react'
 import { MouseEvent, useId } from 'react'
 import { ReadingStatus } from '../../../../bookshelf/book/book'
-import { Check, LucideProps, X } from 'lucide-react'
+import { Check, LucideProps, Pause, X } from 'lucide-react'
 import { Icon } from '../../../icon/icon'
 import { BookViewItem } from '../../book-view-item'
 import { BookProgressBar } from '../../../progress-bar/book-progress-bar'
@@ -23,6 +23,7 @@ const ribbonIcon: Record<ReadingStatus, IconType | null> = {
     reading: null,
     finished: Check,
     abandoned: X,
+    paused: Pause,
 }
 
 export function GalleryCard({ item, onClick, progressBar }: Props) {

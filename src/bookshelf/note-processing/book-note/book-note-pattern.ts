@@ -4,7 +4,7 @@ import { DateTime } from 'luxon'
 import { position, Position } from '../../reading-journey/position/position'
 
 interface ActionMatch {
-    action: 'started' | 'finished' | 'abandoned'
+    action: 'started' | 'finished' | 'abandoned' | 'paused'
     date: Date
 }
 
@@ -23,6 +23,7 @@ interface Patterns {
     started: string
     finished: string
     abandoned: string
+    paused: string
 }
 
 interface Result {
@@ -126,6 +127,12 @@ export function bookNotePatterns(patterns: Patterns, dateFormat: string): Result
 
     try {
         result.push(actionMatcher(patterns.abandoned, 'abandoned', dateFormat))
+    } catch {
+        hasErrors = true
+    }
+
+    try {
+        result.push(actionMatcher(patterns.paused, 'paused', dateFormat))
     } catch {
         hasErrors = true
     }

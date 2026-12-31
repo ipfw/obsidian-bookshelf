@@ -4,7 +4,7 @@ import { Link } from './link'
 import { Playtime } from '../shared/playtime'
 import { Position } from '../reading-journey/position/position'
 
-export type ReadingStatus = 'unread' | 'reading' | 'abandoned' | 'finished'
+export type ReadingStatus = 'unread' | 'reading' | 'paused' | 'abandoned' | 'finished'
 
 export interface SeriesInfo {
     name: string | Link

@@ -7,6 +7,7 @@ import { Bookshelf } from '../../bookshelf/bookshelf'
 import { useSyncedData } from '../../component/hooks/use-synced-data'
 import BookshelfPlugin from '../bookshelf-plugin'
 import { Link } from '../../bookshelf/book/link'
+import { booksInSameSeries } from '../../bookshelf/book/series'
 
 export class BookModal extends Modal {
     constructor(
@@ -24,6 +25,11 @@ export class BookModal extends Modal {
                 <SyncedBookDetails
                     bookshelf={this.bookshelf}
                     book={this.book}
+                    dateFormat={this.bookshelfPlugin.settings.bookNote.dateFormat}
+                    openBook={(book: Book) => {
+                        this.close()
+                        this.bookshelfPlugin.openBookModal(book)
+                    }}
                     openLink={(book: Book | Link) => {
                         this.close()
                         this.bookshelfPlugin.openLink(book)
@@ -38,17 +44,24 @@ function SyncedBookDetails({
     bookshelf,
     book,
     openLink,
+    dateFormat,
+    openBook,
 }: {
     bookshelf: Bookshelf
     book: Book
     openLink: (book: Book | Link) => void
+    dateFormat: string
+    openBook: (book: Book) => void
 }) {
-    useSyncedData(bookshelf, (b) => Array.from(b.all()))
+    const books = useSyncedData(bookshelf, (b) => b.all())
 
     return (
         <BookDetails
             book={book}
             openLink={openLink}
+            dateFormat={dateFormat}
+            seriesBooks={booksInSameSeries(book, books)}
+            openBook={openBook}
             addProgress={(items) => {
                 bookshelf
                     .addToReadingJourney(items)

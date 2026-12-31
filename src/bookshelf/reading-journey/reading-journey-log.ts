@@ -12,7 +12,7 @@ interface ReadingJournalItemBase {
 }
 
 export interface ReadingJourneyItemAction extends ReadingJournalItemBase {
-    action: 'started' | 'finished' | 'abandoned'
+    action: 'started' | 'finished' | 'abandoned' | 'paused'
 }
 
 export interface ReadingJourneyProgressItem extends ReadingJournalItemBase {
@@ -42,6 +42,7 @@ export class ReadingJourneyLog {
             case 'started':
             case 'finished':
             case 'abandoned':
+            case 'paused':
                 return this.addAction(item)
             case 'progress':
                 return this.addProgress(item)

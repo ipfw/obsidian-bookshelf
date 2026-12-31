@@ -188,6 +188,17 @@ export class BookshelfSettingsTab extends PluginSettingTab {
             })
 
         new Setting(containerEl)
+            .setName('Paused book')
+            .setDesc('Supported tokens: {date}')
+            .addText((field) => {
+                field.setValue(this.plugin.settings.bookNote.patterns.paused).onChange(async (value) => {
+                    this.plugin.settings.bookNote.patterns.paused = value.trim()
+
+                    await this.plugin.saveSettings()
+                })
+            })
+
+        new Setting(containerEl)
             .setName('Finished book')
             .setDesc('Supported tokens: {date}')
             .addText((field) => {
@@ -285,6 +296,17 @@ export class BookshelfSettingsTab extends PluginSettingTab {
             .addText((field) => {
                 field.setValue(this.plugin.settings.dailyNote.patterns.abandoned).onChange(async (value) => {
                     this.plugin.settings.dailyNote.patterns.abandoned = value.trim()
+
+                    await this.plugin.saveSettings()
+                })
+            })
+
+        new Setting(containerEl)
+            .setName('Paused book')
+            .setDesc('Supported tokens: {book}')
+            .addText((field) => {
+                field.setValue(this.plugin.settings.dailyNote.patterns.paused).onChange(async (value) => {
+                    this.plugin.settings.dailyNote.patterns.paused = value.trim()
 
                     await this.plugin.saveSettings()
                 })

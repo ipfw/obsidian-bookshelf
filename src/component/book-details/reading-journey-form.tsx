@@ -8,7 +8,7 @@ import { ReadingJourneyMatch } from '../../bookshelf/note-processing/note-proces
 import styles from './reading-journey-form.module.scss'
 import { Position, position } from '../../bookshelf/reading-journey/position/position'
 
-type Action = 'started' | 'finished' | 'abandoned' | 'progress' | 'progress+finish'
+type Action = 'started' | 'finished' | 'abandoned' | 'paused' | 'progress' | 'progress+finish'
 
 function initialValues(book: Book): { action: Action; start: Position } {
     const lastItem = book.readingJourney.lastItem()
@@ -18,6 +18,8 @@ function initialValues(book: Book): { action: Action; start: Position } {
             return { action: 'progress', start: position(1) }
         case 'progress':
             return { action: 'progress', start: lastItem.end.next(book) }
+        case 'paused':
+            return { action: 'progress', start: book.lastPosition?.next(book) || position(1) }
     }
 
     return { action: 'started', start: position(1) }
@@ -69,6 +71,7 @@ export function ReadingJourneyForm({ book, add }: Props) {
         switch (action) {
             case 'started':
             case 'abandoned':
+            case 'paused':
             case 'finished':
                 add([{ action: action, bookNote: book.note, date: dateObject }])
                 break
@@ -111,6 +114,7 @@ export function ReadingJourneyForm({ book, add }: Props) {
         switch (action) {
             case 'started':
             case 'progress':
+            case 'paused':
                 setAction('progress')
                 break
             case 'finished':
@@ -135,6 +139,7 @@ export function ReadingJourneyForm({ book, add }: Props) {
         const result: Array<DropdownOption<Action>> = [
             { value: 'progress', label: 'Read' },
             { value: 'started', label: 'Start' },
+            { value: 'paused', label: 'Pause' },
             { value: 'abandoned', label: 'Abandon' },
             { value: 'finished', label: 'Finish' },
         ]
@@ -152,6 +157,7 @@ export function ReadingJourneyForm({ book, add }: Props) {
             case 'finished':
             case 'progress+finish':
             case 'abandoned':
+            case 'paused':
                 return DateTime.fromISO(date).isValid
             case 'progress':
                 return DateTime.fromISO(date).isValid && !start.error && !end.error && end.positionValue !== null

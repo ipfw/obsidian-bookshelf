@@ -9,6 +9,7 @@ interface Patterns {
     started: string
     finished: string
     abandoned: string
+    paused: string
 }
 
 export class BookNoteReadingJourneyWriter implements ReadingJourneyWriter {
@@ -31,6 +32,7 @@ export class BookNoteReadingJourneyWriter implements ReadingJourneyWriter {
             case 'started':
             case 'finished':
             case 'abandoned':
+            case 'paused':
                 return this.patterns[item.action].replace('{date}', formattedDate)
             case 'progress':
                 if (item.start === null) {

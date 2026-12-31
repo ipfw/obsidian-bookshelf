@@ -29,6 +29,10 @@ body {
         --status-color: var(--color-base-70);
     }
 
+    &[data-status='paused'] {
+        --status-color: var(--color-orange);
+    }
+
     img {
         display: block;
         width: 100%;

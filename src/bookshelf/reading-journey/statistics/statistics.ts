@@ -43,7 +43,7 @@ export class Statistics {
         }
 
         for (const item of this.readingJourney.items()) {
-            if (item.action !== 'progress') {
+            if (item.action !== 'progress' && item.action !== 'paused') {
                 ++result[item.action]
             }
         }

@@ -35,6 +35,7 @@ export interface BookshelfPluginSettings extends VersionedSettings {
             started: string
             finished: string
             abandoned: string
+            paused: string
             absoluteProgress: string
             relativeProgress: string
         }
@@ -46,6 +47,7 @@ export interface BookshelfPluginSettings extends VersionedSettings {
             started: string
             finished: string
             abandoned: string
+            paused: string
             absoluteProgress: string
             relativeProgress: string
         }
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
             started: '{date}: Started',
             finished: '{date}: Finished',
             abandoned: '{date}: Abandoned',
+            paused: '{date}: Отложил',
             absoluteProgress: '{date}: {start}-{end}',
             relativeProgress: '{date}: {end}',
         },
@@ -95,6 +98,7 @@ export const DEFAULT_SETTINGS: BookshelfPluginSettings = {
             started: 'Started {book}',
             finished: 'Finished {book}',
             abandoned: 'Abandoned {book}',
+            paused: 'Отложил {book}',
             absoluteProgress: 'Read {book}: {start}-{end}',
             relativeProgress: 'Read {book}: {end}',
         },
